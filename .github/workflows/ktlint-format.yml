@@ -6,11 +6,11 @@ on:
       branch:
         description: "Target branch to format and push to"
         required: true
-        default: "settings-rebuild-ktlint"
+        default: "master"
       file_path:
         description: "Repo-relative path to the .kt file"
         required: true
-        default: "app/src/main/java/com/nononsenseapps/feeder/ui/compose/settings/Settings.kt"
+        default: ""
 
 permissions:
   contents: write
