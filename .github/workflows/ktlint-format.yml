@@ -1,0 +1,51 @@
+name: Format Kotlin with ktlint
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Target branch to format and push to"
+        required: true
+        default: "main"
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout target branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+          fetch-depth: 0
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      # Option A: If using the ktlint Gradle plugin (e.g. org.jlleitschuh.gradle.ktlint / kotlinter)
+      - name: Run ktlintFormat
+        run: ./gradlew ktlintFormat
+
+      # Option B: If using the standalone ktlint CLI instead of Gradle, swap the step above for:
+      # - name: Install and run ktlint --format
+      #   run: |
+      #     curl -sSLO https://github.com/pinterest/ktlint/releases/latest/download/ktlint
+      #     chmod +x ktlint
+      #     ./ktlint --format
+
+      - name: Commit and push formatted changes
+        run: |
+          if [[ -n "$(git status --porcelain)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "style: run ktlint --format"
+            git push
+          else
+            echo "No formatting changes needed."
+          fi
