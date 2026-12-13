@@ -6,7 +6,11 @@ on:
       branch:
         description: "Target branch to format and push to"
         required: true
-        default: "main"
+        default: "settings-rebuild-ktlint"
+      file_path:
+        description: "Repo-relative path to the .kt file"
+        required: true
+        default: "app/src/main/java/com/nononsenseapps/feeder/ui/compose/settings/Settings.kt"
 
 permissions:
   contents: write
@@ -27,25 +31,21 @@ jobs:
           distribution: "temurin"
           java-version: "21"
 
-      # Option A: If using the ktlint Gradle plugin (e.g. org.jlleitschuh.gradle.ktlint / kotlinter)
-      - name: Run ktlintFormat
-        run: ./gradlew ktlintFormat
-
-      # Option B: If using the standalone ktlint CLI instead of Gradle, swap the step above for:
-      # - name: Install and run ktlint --format
-      #   run: |
-      #     curl -sSLO https://github.com/pinterest/ktlint/releases/latest/download/ktlint
-      #     chmod +x ktlint
-      #     ./ktlint --format
-
-      - name: Commit and push formatted changes
+      - name: Format target file with ktlint
         run: |
-          if [[ -n "$(git status --porcelain)" ]]; then
+          test -f "${{ inputs.file_path }}" || { echo "File not found: ${{ inputs.file_path }}"; exit 1; }
+          curl -sSLO https://github.com/pinterest/ktlint/releases/latest/download/ktlint
+          chmod +x ktlint
+          ./ktlint --format "${{ inputs.file_path }}"
+
+      - name: Commit and push back to target branch
+        run: |
+          if [[ -n "$(git status --porcelain -- "${{ inputs.file_path }}")" ]]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A
-            git commit -m "style: run ktlint --format"
-            git push
+            git add "${{ inputs.file_path }}"
+            git commit -m "style: ktlint --format ${{ inputs.file_path }}"
+            git push origin "HEAD:${{ inputs.branch }}"
           else
-            echo "No formatting changes needed."
+            echo "No formatting changes needed for ${{ inputs.file_path }}."
           fi
