@@ -146,7 +146,7 @@ import com.nononsenseapps.feeder.ui.compose.navigation.EditFeedDestination
 import com.nononsenseapps.feeder.ui.compose.navigation.FeedDestination
 import com.nononsenseapps.feeder.ui.compose.navigation.Navigator
 import com.nononsenseapps.feeder.ui.compose.navigation.SearchFeedDestination
-import com.nononsenseapps.feeder.ui.compose.navigation.SettingsDestination
+import com.nononsenseapps.feeder.ui.compose.navigation.Settings2Destination
 import com.nononsenseapps.feeder.ui.compose.pullrefresh.PullRefreshBox
 import com.nononsenseapps.feeder.ui.compose.pullrefresh.PullRefreshIndicator
 import com.nononsenseapps.feeder.ui.compose.pullrefresh.PullRefreshOutcome
@@ -329,6 +329,7 @@ fun FeedScreen(
             },
             podcastOnPlay = viewModel::podcastPlay,
             podcastOnPause = viewModel::podcastPause,
+            podcastOnHide = viewModel::hidePodcastControls,
             podcastOnStop = viewModel::podcastStop,
             podcastOnSeekBack = { viewModel.podcastSeekBy(-10_000) },
             podcastOnSeekForward = { viewModel.podcastSeekBy(10_000) },
@@ -362,7 +363,7 @@ fun FeedScreen(
                 viewModel.setShowRenameTagDialog(false)
             },
             onSettings = {
-                SettingsDestination.navigate(navigator)
+                Settings2Destination.navigate(navigator)
             },
             onImport = {
                 try {
@@ -543,6 +544,7 @@ fun FeedScreen(
     ttsOnSelectLanguage: (LocaleOverride) -> Unit,
     podcastOnPlay: () -> Unit,
     podcastOnPause: () -> Unit,
+    podcastOnHide: () -> Unit,
     podcastOnStop: () -> Unit,
     podcastOnSeekBack: () -> Unit,
     podcastOnSeekForward: () -> Unit,
@@ -628,6 +630,7 @@ fun FeedScreen(
         ttsOnGoToSpokenText = ttsOnGoToSpokenText,
         podcastOnPlay = podcastOnPlay,
         podcastOnPause = podcastOnPause,
+        podcastOnHide = podcastOnHide,
         podcastOnStop = podcastOnStop,
         podcastOnSeekBack = podcastOnSeekBack,
         podcastOnSeekForward = podcastOnSeekForward,
@@ -1146,6 +1149,7 @@ fun FeedScreen(
     ttsOnSelectLanguage: (LocaleOverride) -> Unit,
     podcastOnPlay: () -> Unit,
     podcastOnPause: () -> Unit,
+    podcastOnHide: () -> Unit,
     podcastOnStop: () -> Unit,
     podcastOnSeekBack: () -> Unit,
     podcastOnSeekForward: () -> Unit,
@@ -1274,6 +1278,7 @@ fun FeedScreen(
                     viewState = viewState.podcastPlayerState,
                     onPlay = podcastOnPlay,
                     onPause = podcastOnPause,
+                    onHide = podcastOnHide,
                     onStop = podcastOnStop,
                     onSeekBack = podcastOnSeekBack,
                     onSeekForward = podcastOnSeekForward,
