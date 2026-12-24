@@ -9,7 +9,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.performGesture
 import androidx.test.espresso.Espresso.pressBack
 import com.nononsenseapps.feeder.R
 import com.nononsenseapps.feeder.archmodel.Repository
@@ -109,9 +109,9 @@ class DeletedFeedNavigationTest {
             ).performClick()
         val feedItem = hasText(firstTitle) and hasAnyAncestor(hasTestTag("feedsAndTags"))
         rule.waitUntilExactlyOneExists(feedItem, 5_000)
-        rule.onNode(feedItem).performTouchInput {
+        rule.onNode(feedItem).performGesture {
             down()
-            Thread.sleep(1200)
+            advanceBy(1200)
             up()
         }
         rule.onNodeWithText(rule.activity.getString(R.string.delete_feed)).performClick()
