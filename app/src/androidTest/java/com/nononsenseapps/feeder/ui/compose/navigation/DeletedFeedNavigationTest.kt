@@ -103,10 +103,13 @@ class DeletedFeedNavigationTest {
     }
 
     private fun deleteFirstFeed() {
-        rule.onNodeWithContentDescription(rule.activity.getString(R.string.open_menu)).performClick()
+        rule.onNodeWithContentDescription(
+            rule.activity.getString(R.string.navigation_drawer_open)
+            ).performClick()
+        val feedItem = hasText(firstTitle) and hasAnyAncestor(hasTestTag("feedsAndTags"))
+        rule.waitUntilExactlyOneExists(feedItem, 5_000)
+        rule.onNode(feedItem).performLongClick()
         rule.onNodeWithText(rule.activity.getString(R.string.delete_feed)).performClick()
-        rule.onNode(hasText(firstTitle) and hasAnyAncestor(isDialog())).performClick()
-        rule.onNodeWithText(rule.activity.getString(android.R.string.ok)).performClick()
         rule.waitUntil(5_000) { repository.currentFeedAndTag.value.first == ID_ALL_FEEDS }
     }
 
