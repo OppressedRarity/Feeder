@@ -1,6 +1,7 @@
 package com.nononsenseapps.feeder.ui.compose.navdrawer
 
 import androidx.compose.animation.ExperimentalAnimationApi
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -33,6 +34,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,6 +50,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -59,6 +62,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collectionInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.testTag
@@ -99,6 +103,8 @@ fun ScreenWithNavDrawer(
     drawerState: DrawerState,
     focusRequester: FocusRequester,
     navDrawerListState: LazyListState,
+    selectedFeedId: Long,
+    selectedTag: String,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
@@ -135,6 +141,8 @@ fun ScreenWithNavDrawer(
                     onDeleteFeed = onDeleteFeed,
                     onRenameTag = onRenameTag,
                     onAddFeed = onAddFeed,
+                    selectedFeedId = selectedFeedId,
+                    selectedTag = selectedTag,
                     modifier =
                         Modifier
                             .focusRequester(focusRequester),
@@ -156,6 +164,8 @@ fun ListOfFeedsAndTags(
     onDeleteFeed: (Long) -> Unit = {},
     onRenameTag: (String) -> Unit = {},
     onAddFeed: () -> Unit,
+    selectedFeedId: Long = ID_UNSET,
+    selectedTag: String = "",
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -212,6 +222,11 @@ fun ListOfFeedsAndTags(
             val item = feedsAndTags[itemIndex]
             val nextItem =
                 if (itemIndex + 1 < feedsAndTags.itemCount) feedsAndTags[itemIndex + 1] else null
+
+            val isSelected =
+                item != null &&
+                    item.id == selectedFeedId &&
+                    item.tag == selectedTag
 
             val shape =
                 when (item?.contentType) {
@@ -276,6 +291,7 @@ fun ListOfFeedsAndTags(
                             title = stringResource(id = R.string.all_feeds),
                             shape = shape,
                             onItemClick = { onItemClick(item) },
+                            selected = isSelected,
                         )
                     }
 
@@ -285,6 +301,7 @@ fun ListOfFeedsAndTags(
                             title = stringResource(id = R.string.saved_articles),
                             shape = shape,
                             onItemClick = { onItemClick(item) },
+                            selected = isSelected,
                         )
                     }
 
@@ -297,6 +314,7 @@ fun ListOfFeedsAndTags(
                             shape = shape,
                             onItemClick = { onItemClick(item) },
                             onRename = { onRenameTag(item.tag) },
+                            selected = isSelected,
                         )
                     }
 
@@ -310,6 +328,7 @@ fun ListOfFeedsAndTags(
                             feedId = item.id,
                             onEdit = onEditFeed,
                             onDelete = onDeleteFeed,
+                            selected = isSelected,
                         )
                     }
 
@@ -323,6 +342,7 @@ fun ListOfFeedsAndTags(
                             feedId = item.id,
                             onEdit = onEditFeed,
                             onDelete = onDeleteFeed,
+                            selected = isSelected,
                         )
                     }
                 }
@@ -363,6 +383,26 @@ enum class ContentType {
     TopLevelFeed,
 }
 
+@Composable
+private fun drawerItemContainerColor(selected: Boolean): Color =
+    animateColorAsState(
+        targetValue =
+            if (selected) {
+                MaterialTheme.colorScheme.secondaryContainer
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            },
+        label = "drawerItemContainer",
+    ).value
+
+@Composable
+private fun drawerItemContentColor(selected: Boolean): Color =
+    if (selected) {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    } else {
+        LocalContentColor.current
+    }
+
 @OptIn(ExperimentalAnimationApi::class, ExperimentalFoundationApi::class)
 @Preview(showBackground = true)
 @Composable
@@ -374,12 +414,16 @@ private fun ExpandableTag(
     onItemClick: () -> Unit = {},
     onRename: (String) -> Unit = {},
     shape: RoundedCornerShape = RoundedCornerShape(12.dp),
+    selected: Boolean = false,
 ) {
     val angle: Float by animateFloatAsState(
         targetValue = if (expanded) 0f else 180f,
         animationSpec = tween(),
         label = "angle",
     )
+
+    val containerColor = drawerItemContainerColor(selected)
+    val contentColor = drawerItemContentColor(selected)
 
     val toggleExpandLabel = stringResource(id = R.string.toggle_tag_expansion)
     val expandedLabel = stringResource(id = R.string.expanded_tag)
@@ -395,7 +439,7 @@ private fun ExpandableTag(
                 Modifier
                     .padding(horizontal = 8.dp)
                     .clip(shape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .background(containerColor)
                     .combinedClickable(
                         onClick = onItemClick,
                         onLongClick = { showMenu = true },
@@ -405,6 +449,7 @@ private fun ExpandableTag(
                     .safeSemantics(mergeDescendants = true) {
                         stateDescription =
                             if (expanded) expandedLabel else contractedLabel
+                        selected = selected
                         customActions =
                             listOf(
                                 CustomAccessibilityAction(toggleExpandLabel) {
@@ -417,6 +462,7 @@ private fun ExpandableTag(
             ExpandArrow(
                 degrees = angle,
                 onClick = { onToggleExpansion(title) },
+                color = contentColor,
             )
             Box(
                 modifier =
@@ -427,6 +473,7 @@ private fun ExpandableTag(
                 Text(
                     text = title,
                     maxLines = 1,
+                    color = contentColor,
                     modifier =
                         Modifier
                             .fillMaxWidth()
@@ -443,6 +490,7 @@ private fun ExpandableTag(
                 Text(
                     text = "%d".format(LocalConfiguration.current.locales[0], unreadCount),
                     maxLines = 1,
+                    color = contentColor,
                     modifier =
                         Modifier
                             .semantics {
@@ -472,12 +520,14 @@ private fun ExpandableTag(
 private fun ExpandArrow(
     degrees: Float,
     onClick: () -> Unit,
+    color: Color,
 ) {
     IconButton(onClick = onClick, modifier = Modifier.clearAndSetSemantics { }) {
         Icon(
             Icons.Filled.ExpandLess,
             contentDescription = stringResource(R.string.toggle_tag_expansion),
             modifier = Modifier.rotate(degrees = degrees),
+            tint = color,
         )
     }
 }
@@ -489,12 +539,14 @@ private fun SavedArticles(
     unreadCount: Int = 10,
     onItemClick: () -> Unit = {},
     shape: RoundedCornerShape = RoundedCornerShape(12.dp),
+    selected: Boolean = false,
 ) {
     Feed(
         title = title,
         unreadCount = unreadCount,
         onItemClick = onItemClick,
         shape = shape,
+        selected = selected,
         image = {
             Icon(
                 Icons.Default.Star,
@@ -517,6 +569,7 @@ private fun TopLevelFeed(
     onEdit: (Long) -> Unit = {},
     onDelete: (Long) -> Unit = {},
     shape: RoundedCornerShape = RoundedCornerShape(12.dp),
+    selected: Boolean = false,
 ) = Feed(
     title = title,
     imageUrl = imageUrl,
@@ -527,6 +580,7 @@ private fun TopLevelFeed(
     onDelete = onDelete,
     shape = shape,
     longPressEnabled = true,
+    selected = selected,
 )
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -541,6 +595,7 @@ private fun ChildFeed(
     onEdit: (Long) -> Unit = {},
     onDelete: (Long) -> Unit = {},
     shape: RoundedCornerShape = RoundedCornerShape(12.dp),
+    selected: Boolean = false,
 ) {
     Feed(
         title = title,
@@ -552,6 +607,7 @@ private fun ChildFeed(
         onDelete = onDelete,
         shape = shape,
         longPressEnabled = true,
+        selected = selected,
     )
 }
 
@@ -574,12 +630,14 @@ private fun AllFeeds(
     unreadCount: Int = 99,
     onItemClick: () -> Unit = {},
     shape: RoundedCornerShape = RoundedCornerShape(12.dp),
+    selected: Boolean = false,
 ) {
     Feed(
         title = title,
         unreadCount = unreadCount,
         onItemClick = onItemClick,
         shape = shape,
+        selected = selected,
         image = {
             Box(modifier = Modifier.size(24.dp)) {}
         },
@@ -598,7 +656,10 @@ private fun Feed(
     onDelete: (Long) -> Unit = {},
     shape: RoundedCornerShape = RoundedCornerShape(12.dp),
     longPressEnabled: Boolean = false,
+    selected: Boolean = false,
 ) {
+    val containerColor = drawerItemContainerColor(selected)
+    val contentColor = drawerItemContentColor(selected)
     var showMenu by remember { mutableStateOf(false) }
 
     Box {
@@ -609,7 +670,7 @@ private fun Feed(
                 Modifier
                     .padding(horizontal = 8.dp)
                     .clip(shape)
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .background(containerColor)
                     .combinedClickable(
                         onClick = onItemClick,
                         onLongClick = { if (longPressEnabled) showMenu = true },
@@ -619,7 +680,10 @@ private fun Feed(
                         top = 2.dp,
                         bottom = 2.dp,
                     ).fillMaxWidth()
-                    .height(48.dp),
+                    .height(48.dp)
+                    .semantics {
+                        this.selected = selected
+                    },
         ) {
             Box(
                 contentAlignment = Alignment.Center,
@@ -638,6 +702,7 @@ private fun Feed(
                 Text(
                     text = title,
                     maxLines = 1,
+                    color = contentColor,
                     modifier =
                         Modifier
                             .fillMaxWidth()
@@ -654,6 +719,7 @@ private fun Feed(
                 Text(
                     text = "%d".format(LocalConfiguration.current.locales[0], unreadCount),
                     maxLines = 1,
+                    color = contentColor,
                     modifier =
                         Modifier
                             .semantics {
@@ -700,6 +766,7 @@ private fun Feed(
     onDelete: (Long) -> Unit = {},
     shape: RoundedCornerShape = RoundedCornerShape(12.dp),
     longPressEnabled: Boolean = false,
+    selected: Boolean = false,
 ) {
     Feed(
         title = title,
@@ -710,6 +777,7 @@ private fun Feed(
         onDelete = onDelete,
         shape = shape,
         longPressEnabled = longPressEnabled,
+        selected = selected,
         image =
             if (imageUrl != null) {
                 {
