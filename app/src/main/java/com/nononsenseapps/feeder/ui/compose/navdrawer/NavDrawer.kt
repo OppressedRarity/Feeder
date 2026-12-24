@@ -160,13 +160,13 @@ fun ListOfFeedsAndTags(
     onToggleTagExpansion: (String) -> Unit,
     state: LazyListState,
     onItemClick: (FeedIdTag) -> Unit,
+    onAddFeed: () -> Unit,
+    modifier: Modifier = Modifier,
     onEditFeed: (Long) -> Unit = {},
     onDeleteFeed: (Long) -> Unit = {},
     onRenameTag: (String) -> Unit = {},
-    onAddFeed: () -> Unit,
     selectedFeedId: Long = ID_UNSET,
     selectedTag: String = "",
-    modifier: Modifier = Modifier,
 ) {
     LazyColumn(
         state = state,
