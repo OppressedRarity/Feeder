@@ -109,7 +109,11 @@ class DeletedFeedNavigationTest {
             ).performClick()
         val feedItem = hasText(firstTitle) and hasAnyAncestor(hasTestTag("feedsAndTags"))
         rule.waitUntilExactlyOneExists(feedItem, 5_000)
-        rule.onNode(feedItem).performTouchInput { longClick() }
+        rule.onNode(feedItem).performTouchInput {
+            down(center)
+            Thread.sleep(1200)
+            up()
+        }
         rule.onNodeWithText(rule.activity.getString(R.string.delete_feed)).performClick()
         rule.waitUntil(5_000) { repository.currentFeedAndTag.value.first == ID_ALL_FEEDS }
     }
