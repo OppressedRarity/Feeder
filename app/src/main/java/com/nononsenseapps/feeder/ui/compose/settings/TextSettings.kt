@@ -6,6 +6,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -437,6 +438,33 @@ fun PreviewStyleToggle(
         ) {
             Text(stringResource(R.string.italic))
         }
+    }
+}
+
+@Composable
+fun ColumnScope.TextSettingsContent(
+    viewState: FontSettingsState,
+    onEvent: (FontSettingsEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FontSection(
+        viewState = viewState,
+        onEvent = onEvent,
+        modifier = modifier,
+    )
+    TextScaleSection(
+        viewState = viewState,
+        onEvent = onEvent,
+    )
+    RoundedSettingsCard(title = stringResource(R.string.text_preview)) {
+        PreviewStyleToggle(
+            viewState = viewState,
+            onEvent = onEvent,
+            modifier =
+                Modifier
+                    .padding(16.dp)
+                    .align(Alignment.CenterHorizontally),
+        )
     }
 }
 
