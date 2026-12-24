@@ -123,7 +123,8 @@ fun RoundedSettingsSection(
     onSubSectionClick: (SettingsSectionId) -> Unit = {},
 ) {
     Column(
-        modifier = modifier) {
+        modifier = modifier,
+    ) {
         RoundedSettingsCard(title = title) {
             items.forEachIndexed { index, item ->
                 SectionRow(
@@ -154,7 +155,7 @@ fun RoundedSettingsSection(
         }
     }
 }
-        
+
 @Composable
 fun SectionRow(
     item: SectionItem,
