@@ -104,8 +104,9 @@ class DeletedFeedNavigationTest {
     }
 
     private fun deleteFirstFeed() {
-        rule.onNodeWithContentDescription(
-            rule.activity.getString(R.string.navigation_drawer_open)
+        rule
+            .onNodeWithContentDescription(
+                rule.activity.getString(R.string.navigation_drawer_open),
             ).performClick()
         val feedItem = hasText(firstTitle) and hasAnyAncestor(hasTestTag("feedsAndTags"))
         rule.waitUntilExactlyOneExists(feedItem, 5_000)
