@@ -281,6 +281,8 @@ fun FeedScreen(
 
     ScreenWithNavDrawer(
         feedsAndTags = pagedNavDrawerItems,
+        selectedFeedId = viewState.currentFeedOrTag.id,
+        selectedTag = viewState.currentFeedOrTag.tag,
         onToggleTagExpansion = { tag ->
             viewModel.toggleTagExpansion(tag)
         },
