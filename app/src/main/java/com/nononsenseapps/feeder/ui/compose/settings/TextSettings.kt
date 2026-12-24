@@ -3,6 +3,7 @@ package com.nononsenseapps.feeder.ui.compose.settings
 import android.content.res.Configuration.UI_MODE_NIGHT_NO
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +39,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -456,21 +458,15 @@ private fun StyleToggleButton(
         checked = checked,
         onCheckedChange = onCheckedChange,
         shapes = shapes,
-        modifier = modifier,
+        modifier = modifier.animateContentSize(),
     ) {
-        // Fixed-size slot so the button doesn't change width when toggled
-        Box(
-            modifier = Modifier.size(18.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (checked) {
-                Icon(
-                    imageVector = Icons.Filled.Check,
-                    contentDescription = null,
-                )
-            }
+        if (checked) {
+            Icon(
+                imageVector = Icons.Filled.Check,
+                contentDescription = null,
+            )
+            Spacer(Modifier.size(ToggleButtonDefaults.IconSpacing))
         }
-        Spacer(Modifier.size(8.dp))
         Text(label)
     }
 }
