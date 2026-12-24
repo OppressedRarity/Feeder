@@ -25,16 +25,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.rounded.TextFormat
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MultiChoiceSegmentedButtonRow
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -410,31 +410,33 @@ fun TextScaleSection(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PreviewStyleToggle(
     viewState: FontSettingsState,
     onEvent: (FontSettingsEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    MultiChoiceSegmentedButtonRow(
+    Row(
         modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
-        SegmentedButton(
-            shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+        ToggleButton(
             checked = viewState.previewBold,
             onCheckedChange = {
-                onEvent(FontSettingsEvent.SetPreviewBold(!viewState.previewBold))
+                onEvent(FontSettingsEvent.SetPreviewBold(it))
             },
+            shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
         ) {
             Text(stringResource(R.string.bold))
         }
 
-        SegmentedButton(
-            shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+        ToggleButton(
             checked = viewState.previewItalic,
             onCheckedChange = {
-                onEvent(FontSettingsEvent.SetPreviewItalic(!viewState.previewItalic))
+                onEvent(FontSettingsEvent.SetPreviewItalic(it))
             },
+            shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
         ) {
             Text(stringResource(R.string.italic))
         }
