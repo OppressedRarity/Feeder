@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -459,8 +458,7 @@ private fun StyleToggleButton(
         checked = checked,
         onCheckedChange = onCheckedChange,
         shapes = shapes,
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-        modifier = modifier.heightIn(min = 56.dp),
+        modifier = modifier,
     ) {
         // Fixed-size slot so the button doesn't change width when toggled
         Box(
