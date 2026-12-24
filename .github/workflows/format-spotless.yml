@@ -1,0 +1,50 @@
+name: Format Kotlin with Spotless
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Target branch to format and push to"
+        required: true
+        default: "master"
+      file_path:
+        description: "Repo-relative path to the .kt file"
+        required: true
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout target branch
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.branch }}
+          fetch-depth: 0
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Format target file with Spotless
+        run: ./gradlew spotlessApply -PspotlessFiles="${{ inputs.file_path }}"
+
+      - name: Commit and push back to target branch
+        run: |
+          if [[ -n "$(git status --porcelain -- "${{ inputs.file_path }}")" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "${{ inputs.file_path }}"
+            git commit -m "style: spotlessApply ${{ inputs.file_path }}"
+            git push origin "HEAD:${{ inputs.branch }}"
+          else
+            echo "No formatting changes needed for ${{ inputs.file_path }}."
+          fi
