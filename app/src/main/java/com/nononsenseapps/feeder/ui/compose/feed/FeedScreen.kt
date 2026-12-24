@@ -279,10 +279,18 @@ fun FeedScreen(
         }
     }
 
+    val selectedFeedOrTag = viewState.currentFeedOrTag
+
     ScreenWithNavDrawer(
         feedsAndTags = pagedNavDrawerItems,
-        selectedFeedId = viewState.currentFeedOrTag.id,
-        selectedTag = viewState.currentFeedOrTag.tag,
+        selectedFeedId =
+            when {
+                selectedFeedOrTag.id == ID_UNSET &&
+                selectedFeedOrTag.tag.isEmpty() -> ID_ALL_FEEDS
+                else ->
+                selectedFeedOrTag.id
+            },
+        selectedTag = selectedFeedOrTag.tag,
         onToggleTagExpansion = { tag ->
             viewModel.toggleTagExpansion(tag)
         },
