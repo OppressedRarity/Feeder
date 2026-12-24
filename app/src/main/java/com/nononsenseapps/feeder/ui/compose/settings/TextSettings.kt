@@ -3,11 +3,6 @@ package com.nononsenseapps.feeder.ui.compose.settings
 import android.content.res.Configuration.UI_MODE_NIGHT_NO
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,6 +39,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -53,7 +49,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -457,7 +452,7 @@ private fun StyleToggleButton(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     label: String,
-    shapes: Shape,
+    shapes: ToggleButtonShapes,
     modifier: Modifier = Modifier,
 ) {
     ToggleButton(
@@ -472,11 +467,7 @@ private fun StyleToggleButton(
             modifier = Modifier.size(18.dp),
             contentAlignment = Alignment.Center,
         ) {
-            AnimatedVisibility(
-                visible = checked,
-                enter = fadeIn() + scaleIn(),
-                exit = fadeOut() + scaleOut(),
-            ) {
+            if (checked) {
                 Icon(
                     imageVector = Icons.Filled.Check,
                     contentDescription = null,
