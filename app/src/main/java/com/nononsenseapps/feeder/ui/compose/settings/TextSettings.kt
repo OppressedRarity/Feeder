@@ -3,11 +3,18 @@ package com.nononsenseapps.feeder.ui.compose.settings
 import android.content.res.Configuration.UI_MODE_NIGHT_NO
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +23,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -23,6 +31,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.rounded.TextFormat
 import androidx.compose.material3.ButtonGroupDefaults
@@ -44,6 +53,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -421,25 +431,60 @@ fun PreviewStyleToggle(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
-        ToggleButton(
+        StyleToggleButton(
             checked = viewState.previewBold,
             onCheckedChange = {
                 onEvent(FontSettingsEvent.SetPreviewBold(it))
             },
+            label = stringResource(R.string.bold),
             shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
-        ) {
-            Text(stringResource(R.string.bold))
-        }
+        )
 
-        ToggleButton(
+        StyleToggleButton(
             checked = viewState.previewItalic,
             onCheckedChange = {
                 onEvent(FontSettingsEvent.SetPreviewItalic(it))
             },
+            label = stringResource(R.string.italic),
             shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun StyleToggleButton(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    label: String,
+    shapes: Shape,
+    modifier: Modifier = Modifier,
+) {
+    ToggleButton(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        shapes = shapes,
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+        modifier = modifier.heightIn(min = 56.dp),
+    ) {
+        // Fixed-size slot so the button doesn't change width when toggled
+        Box(
+            modifier = Modifier.size(18.dp),
+            contentAlignment = Alignment.Center,
         ) {
-            Text(stringResource(R.string.italic))
+            AnimatedVisibility(
+                visible = checked,
+                enter = fadeIn() + scaleIn(),
+                exit = fadeOut() + scaleOut(),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Check,
+                    contentDescription = null,
+                )
+            }
         }
+        Spacer(Modifier.size(8.dp))
+        Text(label)
     }
 }
 
