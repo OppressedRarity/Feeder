@@ -104,18 +104,18 @@ class DeletedFeedNavigationTest {
     }
 
     private fun deleteFirstFeed() {
-    rule
-        .onNodeWithContentDescription(
-            rule.activity.getString(R.string.navigation_drawer_open),
-        ).performClick()
-    val feedItem = hasText(firstTitle) and hasAnyAncestor(hasTestTag("feedsAndTags"))
-    rule.waitUntilExactlyOneExists(feedItem, 5_000)
-    rule.onNode(feedItem).performTouchInput { longClick() }
-    val deleteLabel = rule.activity.getString(R.string.delete_feed)
-    rule.waitUntilExactlyOneExists(hasText(deleteLabel), 5_000)
-    rule.onNodeWithText(deleteLabel).performClick()
-    rule.waitUntil(5_000) { repository.currentFeedAndTag.value.first == ID_ALL_FEEDS }
-}
+        rule
+            .onNodeWithContentDescription(
+                rule.activity.getString(R.string.navigation_drawer_open),
+            ).performClick()
+        val feedItem = hasText(firstTitle) and hasAnyAncestor(hasTestTag("feedsAndTags"))
+        rule.waitUntilExactlyOneExists(feedItem, 5_000)
+        rule.onNode(feedItem).performTouchInput { longClick() }
+        val deleteLabel = rule.activity.getString(R.string.delete_feed)
+        rule.waitUntilExactlyOneExists(hasText(deleteLabel), 5_000)
+        rule.onNodeWithText(deleteLabel).performClick()
+        rule.waitUntil(5_000) { repository.currentFeedAndTag.value.first == ID_ALL_FEEDS }
+    }
 
     private fun openArticleAndReturn() {
         rule.waitUntilAtLeastOneExists(hasText(articleTitle), 5_000)
