@@ -449,7 +449,7 @@ private fun ExpandableTag(
                     .safeSemantics(mergeDescendants = true) {
                         stateDescription =
                             if (expanded) expandedLabel else contractedLabel
-                        selected = selected
+                        this.selected = selected
                         customActions =
                             listOf(
                                 CustomAccessibilityAction(toggleExpandLabel) {
