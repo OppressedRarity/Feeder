@@ -92,21 +92,21 @@ fun RoundedSettingsCard(
     containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
     contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
     content: @Composable ColumnScope.() -> Unit,
-    ) {
+) {
     Column(modifier = modifier) {
         if (title != null) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
-                )
+            )
         }
         Surface(
             shape = RoundedCornerShape(12.dp),
             color = containerColor,
             contentColor = contentColor,
             modifier = Modifier.fillMaxWidth(),
-            ) {
+        ) {
             Column(content = content)
         }
     }
@@ -130,12 +130,12 @@ fun RoundedSettingsSection(
                     item = item,
                     onSubSectionClick = onSubSectionClick,
                     selectedSectionId = selectedSectionId,
-                    )
+                )
                 if (index != items.lastIndex) {
                     HorizontalDivider(
                         thickness = 1.dp,
                         color = MaterialTheme.colorScheme.surface,
-                        )
+                    )
                 }
             }
         }
@@ -144,23 +144,16 @@ fun RoundedSettingsSection(
                 text = description,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
-                
-    ) {
-        if (title != null) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
-                )
-            } else if (descriptionAnnotated?.isNotBlank() == true) {
+            )
+        } else if (descriptionAnnotated?.isNotBlank() == true) {
             Text(
                 text = descriptionAnnotated,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
-                )
+            )
         }
-            }
-        }
+    }
+}
         
 @Composable
 fun SectionRow(
