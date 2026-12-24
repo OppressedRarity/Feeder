@@ -287,9 +287,13 @@ fun FeedScreen(
         selectedFeedId =
             when {
                 selectedFeedOrTag.id == ID_UNSET &&
-                selectedFeedOrTag.tag.isEmpty() -> ID_ALL_FEEDS
-                else ->
-                selectedFeedOrTag.id
+                    selectedFeedOrTag.tag.isEmpty() -> {
+                    ID_ALL_FEEDS
+                }
+
+                else -> {
+                    selectedFeedOrTag.id
+                }
             },
         selectedTag = selectedFeedOrTag.tag,
         onToggleTagExpansion = { tag ->
