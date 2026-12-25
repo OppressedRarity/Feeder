@@ -6,7 +6,9 @@ ksp = "2.3.13"
 kotlinxSerialization = "1.12.0"
 androidPlugin = "9.5.1"
 # And SDK version is highly coupled to androidPlugin too
-compileSdk = "37"
+compileSdk {
+version = release(37) { minorApiLevel = 1 }
+}
 # BEGIN These should be upgraded in unison. See https://square.github.io/okhttp/changelogs/changelog_4x/
 okhttp = "5.5.1"
 okio = "3.18.2"
@@ -35,7 +37,7 @@ testRunner = "1.7.0"
 lifecycle = "2.11.1"
 room = "2.8.4"
 openai-client = "4.2.0"
-compose = "2026.09.00"
+compose = "2026.11.01"
 activityCompose = "1.13.0"
 paging = "3.5.3"
 accompanist = "0.37.3"
