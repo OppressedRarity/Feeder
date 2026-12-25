@@ -56,8 +56,11 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -310,6 +313,18 @@ fun ArticleScreen(
 
     val closeMenuText = stringResource(id = R.string.close_menu)
 
+    val toolbarExpanded = remember { mutableStateOf(true) }
+    var lastScrollPos by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(articleScrollState) {
+        snapshotFlow { articleScrollState.value }.collect { pos ->
+            val delta = pos - lastScrollPos
+            lastScrollPos = pos
+            if (delta > 10) toolbarExpanded.value = false
+            else if (delta < -10) toolbarExpanded.value = true
+        }
+    }
+
     Scaffold(
         modifier =
             modifier
@@ -347,86 +362,88 @@ fun ArticleScreen(
                         }
                     }
 
-                    PlainTooltipBox(tooltip = { Text(stringResource(id = R.string.open_menu)) }) {
-                        Box {
-                            IconButton(
-                                onClick = { onShowToolbarMenu(true) },
-                            ) {
-                                Icon(
-                                    Icons.Default.MoreVert,
-                                    contentDescription = stringResource(id = R.string.open_menu),
-                                )
-                            }
-                            DropdownMenu(
-                                expanded = viewState.showToolbarMenu,
-                                onDismissRequest = { onShowToolbarMenu(false) },
-                                modifier =
-                                    Modifier
-                                        .onKeyEventLikeEscape {
-                                            onShowToolbarMenu(false)
-                                        },
-                            ) {
-                                if (viewState.showSummarize) {
-                                    DropdownMenuItem(
-                                        onClick = {
-                                            onShowToolbarMenu(false)
-                                            onSummarize()
-                                        },
-                                        leadingIcon = {
-                                            Icon(
-                                                Icons.Default.AutoFixHigh,
-                                                contentDescription = null,
-                                            )
-                                        },
-                                        text = {
-                                            Text(stringResource(id = R.string.summarize))
-                                        },
+                    if (viewState.showSummarize || viewState.showTranslate) {
+                        PlainTooltipBox(tooltip = { Text(stringResource(id = R.string.open_menu)) }) {
+                            Box {
+                                IconButton(
+                                    onClick = { onShowToolbarMenu(true) },
+                                ) {
+                                    Icon(
+                                        Icons.Default.MoreVert,
+                                        contentDescription = stringResource(id = R.string.open_menu),
                                     )
                                 }
-
-                                if (viewState.showTranslate) {
-                                    DropdownMenuItem(
-                                        onClick = {
-                                            onShowToolbarMenu(false)
-                                            onTranslate()
-                                        },
-                                        leadingIcon = {
-                                            Icon(
-                                                Icons.Default.Translate,
-                                                contentDescription = null,
-                                            )
-                                        },
-                                        text = {
-                                            Text(
-                                                stringResource(
-                                                    if (viewState.isShowingTranslated) {
-                                                        R.string.show_original_language
-                                                    } else {
-                                                        R.string.translate_article
-                                                    },
-                                                    viewState.translationSourceLanguage.ifBlank {
-                                                        stringResource(R.string.original_article)
-                                                    },
-                                                ),
-                                            )
-                                        },
-                                    )
-                                }
-
-                                // Hidden button for TalkBack
-                                DropdownMenuItem(
-                                    onClick = {
-                                        onShowToolbarMenu(false)
-                                    },
-                                    text = {},
+                                DropdownMenu(
+                                    expanded = viewState.showToolbarMenu,
+                                    onDismissRequest = { onShowToolbarMenu(false) },
                                     modifier =
                                         Modifier
-                                            .height(0.dp)
-                                            .safeSemantics {
-                                                contentDescription = closeMenuText
-                                                role = Role.Button
+                                            .onKeyEventLikeEscape {
+                                                onShowToolbarMenu(false)
                                             },
-                                )
+                                ) {
+                                    if (viewState.showSummarize) {
+                                        DropdownMenuItem(
+                                            onClick = {
+                                                onShowToolbarMenu(false)
+                                                onSummarize()
+                                            },
+                                            leadingIcon = {
+                                                Icon(
+                                                    Icons.Default.AutoFixHigh,
+                                                    contentDescription = null,
+                                                )
+                                            },
+                                            text = {
+                                                Text(stringResource(id = R.string.summarize))
+                                            },
+                                        )
+                                    }
+
+                                    if (viewState.showTranslate) {
+                                        DropdownMenuItem(
+                                            onClick = {
+                                                onShowToolbarMenu(false)
+                                                onTranslate()
+                                            },
+                                            leadingIcon = {
+                                                Icon(
+                                                    Icons.Default.Translate,
+                                                    contentDescription = null,
+                                                )
+                                            },
+                                            text = {
+                                                Text(
+                                                    stringResource(
+                                                        if (viewState.isShowingTranslated) {
+                                                            R.string.show_original_language
+                                                        } else {
+                                                            R.string.translate_article
+                                                        },
+                                                        viewState.translationSourceLanguage.ifBlank {
+                                                            stringResource(R.string.original_article)
+                                                        },
+                                                    ),
+                                                )
+                                            },
+                                        )
+                                    }
+
+                                    // Hidden button for TalkBack
+                                    DropdownMenuItem(
+                                        onClick = {
+                                            onShowToolbarMenu(false)
+                                        },
+                                        text = {},
+                                        modifier =
+                                            Modifier
+                                                .height(0.dp)
+                                                .safeSemantics {
+                                                    contentDescription = closeMenuText
+                                                    role = Role.Button
+                                                },
+                                    )
+                                }
                             }
                         }
                     }
@@ -464,7 +481,6 @@ fun ArticleScreen(
             }
         },
     ) { padding ->
-        // Box handles the dynamic padding so ArticleContent don't have to recompose on scroll
         SpeechFollowViewport(
             centerSpeech = speechHighlight?.followSpokenText == true,
             modifier =
@@ -539,9 +555,8 @@ fun ArticleScreen(
                 }
             }
 
-            // M3 expressive floating (standard) toolbar with the primary article actions
             HorizontalFloatingToolbar(
-                expanded = true,
+                expanded = toolbarExpanded.value,
                 modifier =
                     Modifier
                         .align(Alignment.BottomCenter)
@@ -712,7 +727,6 @@ fun ArticleContent(
     val activityLauncher: ActivityLauncher by LocalDI.current.instance()
     val coroutineScope = rememberCoroutineScope()
 
-    // Track Y positions of article elements by index for anchor link scrolling
     val elementPositions = remember { mutableMapOf<Int, Float>() }
     val contentImageUrls = remember(viewState.articleContent) { viewState.articleContent.imageUrls }
 
@@ -743,8 +757,6 @@ fun ArticleContent(
                 viewState.author != null && viewState.pubDate != null ->
                     stringResource(
                         R.string.by_author_on_date,
-                        // Must wrap author in Unicode marks to ensure it formats
-                        // correctly in RTL
                         context.unicodeWrap(viewState.author ?: ""),
                         formatArticleDate(context, viewState.pubDate),
                     )
@@ -778,7 +790,6 @@ fun ArticleContent(
                 modifier = Modifier.width(dimens.maxReaderWidth),
             )
         }
-        // Can take a composition or two before viewstate is set to its actual values
         if (viewState.articleId > ID_UNSET) {
             when (viewState.textToDisplay) {
                 TextToDisplay.CONTENT -> {
@@ -788,7 +799,6 @@ fun ArticleContent(
                         onLinkClick = { link, index ->
                             if (index != null && elementPositions.containsKey(index)) {
                                 onUserScroll?.invoke()
-                                // Anchor link - scroll to the element position
                                 val yPosition = elementPositions[index]
                                 if (yPosition != null) {
                                     coroutineScope.launch {
@@ -799,7 +809,6 @@ fun ArticleContent(
                                 if (viewState.useInAppAudioPlayer && shouldOpenInPodcastPlayer(link, viewState.enclosure)) {
                                     onOpenAudioPlayer(link)
                                 } else {
-                                    // External link - open in browser/custom tab
                                     activityLauncher.openLink(
                                         link = link,
                                         toolbarColor = toolbarColor,
