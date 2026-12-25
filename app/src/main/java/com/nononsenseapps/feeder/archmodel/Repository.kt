@@ -533,6 +533,11 @@ class Repository(
         syncRemoteStore.setNotSynced(itemId)
     }
 
+    suspend fun markAsRead(itemId: Long) {
+        feedItemStore.markAsReadAndNotified(itemId)
+        runOnceSyncChainSendRead(di)
+    }
+
     suspend fun shouldDisplayFullTextForItemByDefault(itemId: Long): Boolean = feedItemStore.getFullTextByDefault(itemId)
 
     suspend fun getLink(itemId: Long): String? = feedItemStore.getLink(itemId)
