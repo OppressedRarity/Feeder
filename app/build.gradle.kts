@@ -232,7 +232,6 @@ kotlin {
 
 configurations.all {
     resolutionStrategy {
-        force("androidx.compose.material3:material3:1.5.0")
 //    failOnVersionConflict()
     }
 }
