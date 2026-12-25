@@ -43,7 +43,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -540,7 +539,8 @@ fun ArticleScreen(
             }
 
             // M3 expressive floating (standard) toolbar with the primary article actions
-            FloatingToolbar(
+            HorizontalFloatingToolbar(
+                expanded = true,
                 modifier =
                     Modifier
                         .align(Alignment.BottomCenter)
