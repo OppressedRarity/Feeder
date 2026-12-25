@@ -470,6 +470,12 @@ class ArticleViewModel(
         }
     }
 
+    fun markAsRead() {
+        applicationCoroutineScope.launch {
+            repository.markAsRead(itemId)
+        }
+    }
+
     fun setBookmarked(bookmarked: Boolean) =
         applicationCoroutineScope.launch {
             repository.setBookmarked(itemId, bookmarked)
