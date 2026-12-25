@@ -29,17 +29,21 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.filled.AutoFixHigh
+import androidx.compose.material.icons.filled.MarkEmailRead
+import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Translate
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.outlined.BookmarkAdded
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -55,6 +59,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -165,6 +170,7 @@ fun ArticleScreen(
     ArticleScreen(
         viewState = viewState,
         onToggleFullText = viewModel::toggleFullText,
+        onMarkAsRead = viewModel::markAsRead,
         onMarkAsUnread = viewModel::markAsUnread,
         onShare = {
             if (viewState.articleId > ID_UNSET) {
@@ -249,11 +255,13 @@ fun ArticleScreen(
 
 @OptIn(
     ExperimentalMaterial3Api::class,
+    ExperimentalMaterial3ExpressiveApi::class,
 )
 @Composable
 fun ArticleScreen(
     viewState: ArticleScreenViewState,
     onToggleFullText: () -> Unit,
+    onMarkAsRead: () -> Unit,
     onMarkAsUnread: () -> Unit,
     onShare: () -> Unit,
     onOpenInCustomTab: () -> Unit,
@@ -328,17 +336,6 @@ fun ArticleScreen(
                     }
                 },
                 actions = {
-                    PlainTooltipBox(tooltip = { Text(stringResource(R.string.fetch_full_article)) }) {
-                        IconButton(
-                            onClick = onToggleFullText,
-                        ) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.Article,
-                                contentDescription = stringResource(R.string.fetch_full_article),
-                            )
-                        }
-                    }
-
                     PlainTooltipBox(tooltip = { Text(stringResource(id = R.string.open_in_web_view)) }) {
                         IconButton(
                             onClick = onOpenInCustomTab,
@@ -369,22 +366,6 @@ fun ArticleScreen(
                                             onShowToolbarMenu(false)
                                         },
                             ) {
-                                DropdownMenuItem(
-                                    onClick = {
-                                        onShowToolbarMenu(false)
-                                        onShare()
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Default.Share,
-                                            contentDescription = null,
-                                        )
-                                    },
-                                    text = {
-                                        Text(stringResource(id = R.string.share))
-                                    },
-                                )
-
                                 if (viewState.showSummarize) {
                                     DropdownMenuItem(
                                         onClick = {
@@ -432,59 +413,6 @@ fun ArticleScreen(
                                     )
                                 }
 
-                                DropdownMenuItem(
-                                    onClick = {
-                                        onShowToolbarMenu(false)
-                                        onMarkAsUnread()
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Default.VisibilityOff,
-                                            contentDescription = null,
-                                        )
-                                    },
-                                    text = {
-                                        Text(stringResource(id = R.string.mark_as_unread))
-                                    },
-                                )
-                                DropdownMenuItem(
-                                    onClick = {
-                                        onShowToolbarMenu(false)
-                                        onToggleBookmark()
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.Default.Star,
-                                            contentDescription = null,
-                                        )
-                                    },
-                                    text = {
-                                        Text(
-                                            stringResource(
-                                                if (viewState.isBookmarked) {
-                                                    R.string.unsave_article
-                                                } else {
-                                                    R.string.save_article
-                                                },
-                                            ),
-                                        )
-                                    },
-                                )
-                                DropdownMenuItem(
-                                    onClick = {
-                                        onShowToolbarMenu(false)
-                                        ttsOnPlay()
-                                    },
-                                    leadingIcon = {
-                                        Icon(
-                                            Icons.CustomFilled.TextToSpeech,
-                                            contentDescription = null,
-                                        )
-                                    },
-                                    text = {
-                                        Text(stringResource(id = R.string.read_article))
-                                    },
-                                )
                                 // Hidden button for TalkBack
                                 DropdownMenuItem(
                                     onClick = {
@@ -554,8 +482,6 @@ fun ArticleScreen(
                 onFeedTitleClick = onFeedTitleClick,
                 onOpenAudioPlayer = onOpenAudioPlayer,
                 onOpenInCustomTab = onOpenInCustomTab,
-                onBookmark = onToggleBookmark,
-                onMarkAsUnread = onMarkAsUnread,
                 modifier =
                     Modifier
                         .focusGroup()
@@ -610,6 +536,96 @@ fun ArticleScreen(
                                     }
                                 },
                     )
+                }
+            }
+
+            // M3 expressive floating (standard) toolbar with the primary article actions
+            FloatingToolbar(
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 16.dp),
+            ) {
+                val markLabel =
+                    stringResource(
+                        id = if (viewState.isUnread) R.string.mark_as_read else R.string.mark_as_unread,
+                    )
+                PlainTooltipBox(tooltip = { Text(markLabel) }) {
+                    IconButton(
+                        onClick = { if (viewState.isUnread) onMarkAsRead() else onMarkAsUnread() },
+                    ) {
+                        Icon(
+                            imageVector =
+                                if (viewState.isUnread) {
+                                    Icons.Default.MarkEmailRead
+                                } else {
+                                    Icons.Default.MarkEmailUnread
+                                },
+                            contentDescription = markLabel,
+                        )
+                    }
+                }
+
+                val saveLabel =
+                    stringResource(
+                        id = if (viewState.isBookmarked) R.string.unsave_article else R.string.save_article,
+                    )
+                PlainTooltipBox(tooltip = { Text(saveLabel) }) {
+                    IconButton(
+                        onClick = onToggleBookmark,
+                    ) {
+                        Icon(
+                            imageVector =
+                                if (viewState.isBookmarked) {
+                                    Icons.Outlined.BookmarkAdded
+                                } else {
+                                    Icons.Outlined.BookmarkBorder
+                                },
+                            contentDescription = saveLabel,
+                        )
+                    }
+                }
+
+                val shareLabel = stringResource(id = R.string.share)
+                PlainTooltipBox(tooltip = { Text(shareLabel) }) {
+                    IconButton(
+                        onClick = onShare,
+                    ) {
+                        Icon(
+                            Icons.Default.Share,
+                            contentDescription = shareLabel,
+                        )
+                    }
+                }
+
+                val readAloudLabel = stringResource(id = R.string.read_article)
+                PlainTooltipBox(tooltip = { Text(readAloudLabel) }) {
+                    IconButton(
+                        onClick = {
+                            if (viewState.isTTSPlaying) {
+                                ttsOnPause()
+                            } else {
+                                ttsOnPlay()
+                            }
+                        },
+                    ) {
+                        Icon(
+                            Icons.CustomFilled.TextToSpeech,
+                            contentDescription = readAloudLabel,
+                        )
+                    }
+                }
+
+                val fetchLabel = stringResource(id = R.string.fetch_full_article)
+                PlainTooltipBox(tooltip = { Text(fetchLabel) }) {
+                    IconButton(
+                        onClick = onToggleFullText,
+                    ) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.Article,
+                            contentDescription = fetchLabel,
+                        )
+                    }
                 }
             }
         }
@@ -683,8 +699,6 @@ fun ArticleContent(
     onFeedTitleClick: () -> Unit,
     onOpenAudioPlayer: (url: String) -> Unit,
     onOpenInCustomTab: () -> Unit,
-    onBookmark: () -> Unit,
-    onMarkAsUnread: () -> Unit,
     articleScrollState: ScrollState,
     modifier: Modifier = Modifier,
     speechHighlight: SpeechHighlight? = null,
@@ -717,10 +731,6 @@ fun ArticleContent(
         enclosure = viewState.enclosure,
         articleTitle = viewState.articleTitle,
         feedTitle = viewState.feedDisplayTitle,
-        saved = viewState.isBookmarked,
-        onSaveClick = onBookmark,
-        isUnread = viewState.isUnread,
-        onMarkAsUnread = onMarkAsUnread,
         authorDate =
             when {
                 viewState.author == null && viewState.pubDate != null ->
